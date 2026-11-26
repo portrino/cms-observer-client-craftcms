@@ -5,6 +5,7 @@
 [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2+-4f5b93.svg?logo=php)](https://www.php.net/releases/)
 [![Total Downloads](https://poser.pugx.org/portrino/cms-observer-client-craftcms/downloads)](https://packagist.org/packages/portrino/cms-observer-client-craftcms)
 [![Monthly Downloads](https://poser.pugx.org/portrino/cms-observer-client-craftcms/d/monthly)](https://packagist.org/packages/portrino/cms-observer-client-craftcms)
+[![CI](https://github.com/portrino/cms-observer-client-craftcms/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/portrino/cms-observer-client-craftcms/actions/workflows/ci.yml)
 
 This plugin reports a site's Craft CMS version, PHP + DB versions, and installed plugin versions to a central
 [CMS Observer](https://github.com/portrino/cms-observer) instance, which flags insecure and outdated versions.

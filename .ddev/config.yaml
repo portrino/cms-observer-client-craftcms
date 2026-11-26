@@ -1,0 +1,30 @@
+name: cms-observer-client-craftcms
+type: craftcms
+# The Craft 5 instance from `ddev install`, the repository root holds the plugin
+docroot: .Build/craft/web
+# The lowest supported PHP version, so local runs catch syntax newer than the support matrix allows
+php_version: "8.2"
+webserver_type: nginx-fpm
+xdebug_enabled: false
+database:
+  type: mysql
+  version: "8.0"
+# Keeps DDEV from writing a .env into the plugin's root, the instance has its own;
+# it also drops DDEV's CRAFT_DB_* variables, so they're set below
+disable_settings_management: true
+web_environment:
+  # `ddev craft` runs in the instance, `ddev composer` in the plugin
+  - CRAFT_CMD_ROOT=/var/www/html/.Build/craft
+  - CRAFT_DB_DRIVER=mysql
+  - CRAFT_DB_SERVER=db
+  - CRAFT_DB_PORT=3306
+  - CRAFT_DB_DATABASE=db
+  - CRAFT_DB_USER=db
+  - CRAFT_DB_PASSWORD=db
+hooks:
+  post-start:
+    - exec: composer install --no-scripts
+webimage_extra_packages: [php8.2-pcov]
+use_dns_when_possible: true
+composer_version: "2"
+corepack_enable: false

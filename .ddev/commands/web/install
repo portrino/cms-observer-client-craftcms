@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+## Description: Installs a fresh Craft CMS 5 into .Build/craft with the plugin required from this repository
+## Usage: install
+## Example: ddev install
+
+set -euo pipefail
+
+instance=/var/www/html/.Build/craft
+
+# Starts from scratch: the instance is generated, the database only holds it
+rm -rf "$instance"
+php -r '$pdo = new PDO("mysql:host=db", "root", "root"); $pdo->exec("DROP DATABASE IF EXISTS db; CREATE DATABASE db; GRANT ALL ON db.* TO \"db\"@\"%\";");'
+
+composer create-project craftcms/craft "$instance" --no-interaction --no-scripts --no-progress
+cd "$instance"
+# The DB settings come from the DDEV environment, the template's .env.example.dev would override them
+cat > .env <<'ENV'
+CRAFT_ENVIRONMENT=dev
+CRAFT_DEV_MODE=true
+CRAFT_ALLOW_ADMIN_CHANGES=true
+CRAFT_DISALLOW_ROBOTS=true
+ENV
+composer config repositories.cms-observer-client path /var/www/html
+composer require portrino/cms-observer-client-craftcms:@dev --no-interaction --no-progress
+
+php craft setup/keys
+php craft install --interactive=0 --username=admin --password='Password1!' --email=admin@example.com \
+    --site-name='CMS Observer Client' --site-url="$DDEV_PRIMARY_URL" --language=en
+# craft install exits with 0 even when it can't reach the database
+php craft install/check
+php craft plugin/install cms-observer-client
+
+# The local CMS Observer, CMS_OBSERVER_TOKEN comes from its site of the type craft
+cat >> .env <<'ENV'
+CMS_OBSERVER_API_URL=https://cms-observer.ddev.site
+CMS_OBSERVER_TOKEN=
+ENV
+
+echo "Craft CMS is installed at $DDEV_PRIMARY_URL/admin (admin / Password1!)."

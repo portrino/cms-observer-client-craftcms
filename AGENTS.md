@@ -63,15 +63,28 @@ rename or remove one. Coordinate payload changes with the Observer repository
 
 ## Workflow
 
-The plugin is developed inside a Craft installation, locally `~/craftcms-demo`
-(DDEV, login `admin` / `Password1!`). Its `.ddev/docker-compose.cms-observer-client.yaml`
-mounts this repository as `plugins/cms-observer-client` (a Composer `path`
-repository) and lets the container reach `https://cms-observer.ddev.site`.
+DDEV in this repository (PHP 8.2, the lowest supported version; MySQL 8.0).
+`ddev start` installs the dev tools into `.Build/`, `ddev install` creates a
+fresh Craft 5 instance in `.Build/craft` from scratch (project template
+`craftcms/craft`, the plugin required from this repository via a Composer
+`path` repository and installed; login `admin` / `Password1!`).
+`ddev composer` runs in the plugin, `ddev craft` in the instance
+(`CRAFT_CMD_ROOT`). `disable_settings_management` keeps DDEV from writing a
+`.env` into the plugin, so `.ddev/config.yaml` sets the `CRAFT_DB_*` variables;
+the instance's `.env` must not set them (the template's `.env.example.dev`
+would override them).
 
-- `ddev craft cms-observer-client/push --dry-run` (in `~/craftcms-demo`).
-- Tests and checks: `ddev exec -d /var/www/html/plugins/cms-observer-client composer test` (or `composer ci`).
+- `ddev craft cms-observer-client/push --dry-run`
+- `ddev composer ci`, `ddev composer test`
+- The container reaches the local Observer at `https://cms-observer.ddev.site`
+  (`.ddev/docker-compose.cms-observer.yaml`); a real push needs the token of a
+  `craft` site there as `CMS_OBSERVER_TOKEN` in `.Build/craft/.env`.
 - Run curl and other HTTP probes (the Observer, external APIs) inside the
   container (`ddev exec curl ...`), not on the host.
+- CI (`.github/workflows/ci.yml`) mirrors `ddev install` for Craft 5.0
+  (with the 5.0 project template, all 5.0 releases need
+  `COMPOSER_NO_SECURITY_BLOCKING`) and the latest Craft 5 on MySQL and
+  PostgreSQL.
 
 ## Testing
 

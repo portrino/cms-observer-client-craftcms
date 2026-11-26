@@ -1,0 +1,5 @@
+# Lets `ddev craft cms-observer-client/push` reach a local CMS Observer project
+services:
+  web:
+    external_links:
+      - ddev-router:cms-observer.ddev.site

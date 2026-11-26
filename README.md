@@ -71,4 +71,4 @@ This project is the Craft CMS counterpart of the TYPO3 extension
 
 ## 🧑‍💻 Contributing
 
-Issues and pull requests are welcome on [GitHub](https://github.com/portrino/cms-observer-client-craftcms).
+Please have a look at [`CONTRIBUTING.md`](CONTRIBUTING.md).

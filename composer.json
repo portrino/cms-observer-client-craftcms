@@ -1,0 +1,53 @@
+{
+    "name": "portrino/cms-observer-client-craftcms",
+    "description": "Reports the Craft CMS, PHP and database versions plus all plugins to a CMS Observer instance.",
+    "license": "MIT",
+    "type": "craft-plugin",
+    "authors": [
+        {
+            "name": "portrino GmbH"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/portrino/cms-observer-client-craftcms/issues",
+        "source": "https://github.com/portrino/cms-observer-client-craftcms",
+        "docs": "https://github.com/portrino/cms-observer-client-craftcms",
+        "rss": "https://github.com/portrino/cms-observer-client-craftcms/releases.atom"
+    },
+    "require": {
+        "php": "^8.2",
+        "craftcms/cms": "^5.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Portrino\\CmsObserverClient\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Portrino\\CmsObserverClient\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "craftcms/plugin-installer": true,
+            "yiisoft/yii2-composer": true
+        },
+        "platform": {
+            "php": "8.2.0"
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "handle": "cms-observer-client",
+        "name": "CMS Observer Client",
+        "developer": "portrino GmbH",
+        "documentationUrl": "https://github.com/portrino/cms-observer-client-craftcms"
+    },
+    "scripts": {
+        "test": "phpunit --colors=always tests"
+    }
+}

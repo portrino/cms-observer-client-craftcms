@@ -1,0 +1,90 @@
+# AGENTS.md
+
+Craft CMS plugin `cms-observer-client` (Composer: `portrino/cms-observer-client-craftcms`).
+It collects the site's Craft CMS, PHP and DB versions plus the installed
+plugins and pushes them to a CMS Observer instance (a separate Symfony
+application, its own repository). The TYPO3 and WordPress counterparts are
+`portrino/cms-observer-client-typo3` and `portrino/cms-observer-client-wordpress`;
+keep the clients aligned where Craft allows it.
+
+## Support matrix
+
+Craft CMS 5 on PHP 8.2+. Craft 4 is end of life (30.04.2026) and not supported.
+
+- No syntax newer than PHP 8.2: e.g. no `new Foo()->bar()` without parentheses
+  (8.4), no typed class constants (8.3). `composer.json` pins
+  `config.platform.php` to `8.2.0`.
+- Only public Craft API.
+- License MIT: the Craft Plugin Store only accepts MIT, Apache-2.0 or the
+  Craft license.
+
+## How it works
+
+- `Plugin` (handle `cms-observer-client`) → console command
+  `php craft cms-observer-client/push [--dry-run]` (`console\controllers\PushController`,
+  Craft sets the console controller namespace itself), run by cron.
+- `CraftEnvironment` reads the versions, `Plugins::getAllPluginInfo()` and the
+  site base URLs; `ReportBuilder` turns them into the payload without touching
+  Craft, so it is unit-testable; `ObserverApiClient` sends it.
+- Plugins: every Composer-installed plugin, enabled or not; `name` is the
+  handle, `composerName` the package name (the Observer looks it up on
+  Packagist). Never send `licenseKey` or other license data.
+- The Observer rejects an empty `title`, `version` or `dbVersion` (422), so they
+  fall back to the handle, `0.0.0` and `unknown`.
+- `dbVersion` is the server version as the DB reports it (keeps the MariaDB
+  marker), `dbPlatform` is `mariadb`, `mysql`, `postgresql` or `null`.
+- `domains`: hosts of all site base URLs, lowercase, unique, sorted.
+- Configuration: the environment variables `CMS_OBSERVER_API_URL` and
+  `CMS_OBSERVER_TOKEN` (`App::env()`, so `.env` works). No settings page yet.
+- HTTP: https only, 10 s timeout, no redirects (the bearer token must not follow
+  one), `Accept: application/json`; success is 202. Any other status throws
+  with the `message` (409) or `detail` (422) of the JSON body, the token masked.
+
+## API contract with the Observer
+
+`POST {apiUrl}/api/v1/sites/report`, `Authorization: Bearer <token>`, JSON body:
+
+```json
+{
+  "coreVersion": "5.12.4", "phpVersion": "8.4.1", "dbVersion": "10.11.9-MariaDB",
+  "dbPlatform": "mariadb", "clientVersion": "1.0.0", "applicationContext": "production",
+  "domains": ["www.example.com"],
+  "packages": [
+    {"name": "seomatic", "type": "plugin", "title": "SEOmatic", "version": "5.1.24", "active": true, "composerName": "nystudio107/craft-seomatic"}
+  ]
+}
+```
+
+The site must be created on the Observer with the type `craft` (needs an
+Observer with Craft support). Sites update the client late or never, so the
+Observer keeps accepting older payloads: add new fields as optional, never
+rename or remove one. Coordinate payload changes with the Observer repository
+(its `SiteReportRequest` DTO). Ask the user before any breaking change.
+
+## Workflow
+
+The plugin is developed inside a Craft installation, locally `~/craftcms-demo`
+(DDEV, login `admin` / `Password1!`). Its `.ddev/docker-compose.cms-observer-client.yaml`
+mounts this repository as `plugins/cms-observer-client` (a Composer `path`
+repository) and lets the container reach `https://cms-observer.ddev.site`.
+
+- `ddev craft cms-observer-client/push --dry-run` (in `~/craftcms-demo`).
+- Tests: `ddev exec -d /var/www/html/plugins/cms-observer-client composer test`.
+- Run curl and other HTTP probes (the Observer, external APIs) inside the
+  container (`ddev exec curl ...`), not on the host.
+
+## Testing
+
+Unit tests in `tests/Unit` (PHPUnit 11). Keep Craft out of the tested classes
+(`ReportBuilder` takes plain arrays, `ObserverApiClient` takes a Guzzle client
+and an env reader). Every change needs a test that calls the code the way a
+caller would.
+
+## Git
+
+Commit subject prefixes `[FEATURE]`, `[TASK]`, `[BUGFIX]`, `[CLEANUP]`
+(changes without functional effect), following the TYPO3 commit message rules
+(https://docs.typo3.org/m/typo3/guide-contributionworkflow/main/en-us/Appendix/CommitMessage.html):
+imperative subject, capitalized after the prefix, under 52 chars if possible,
+never over 72; body wrapped at 72 explaining what and why. TYPO3-Core-only
+footers (`Resolves:`, `Releases:`, `Change-Id:`) don't apply.

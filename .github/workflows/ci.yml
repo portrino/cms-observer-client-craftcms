@@ -25,7 +25,7 @@ jobs:
         with:
           php-version: "${{ matrix.php }}"
           coverage: none
-          extensions: bcmath, intl
+          extensions: bcmath, intl, zip
           tools: composer:v2
 
       # composer.lock isn't committed, so this resolves the newest packages that run on PHP 8.2 (config.platform)

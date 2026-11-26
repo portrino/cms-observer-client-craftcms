@@ -21,7 +21,7 @@ final class ReportBuilder
     {
         return $versions + [
             'domains' => $this->domains($siteUrls),
-            'packages' => array_values(array_map($this->package(...), array_keys($pluginInfo), $pluginInfo)),
+            'packages' => array_map($this->package(...), array_keys($pluginInfo), $pluginInfo),
         ];
     }
 
@@ -53,9 +53,9 @@ final class ReportBuilder
     private function domains(array $siteUrls): array
     {
         $hosts = array_filter(array_map(
-            static fn (?string $url): ?string => is_string($host = parse_url((string) $url, PHP_URL_HOST)) ? strtolower($host) : null,
+            static fn(?string $url): ?string => is_string($host = parse_url((string)$url, PHP_URL_HOST)) ? strtolower($host) : null,
             $siteUrls,
-        ));
+        ), static fn(?string $host): bool => $host !== null);
         $hosts = array_unique($hosts);
         sort($hosts);
 

@@ -1,8 +1,10 @@
 # Not part of the Composer package
+.editorconfig export-ignore
 .gitattributes export-ignore
 .github/ export-ignore
 .gitignore export-ignore
 AGENTS.md export-ignore
+Build/ export-ignore
 CLAUDE.md export-ignore
 tests/ export-ignore
 

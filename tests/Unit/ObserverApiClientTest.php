@@ -25,10 +25,10 @@ final class ObserverApiClientTest extends TestCase
         $this->client(new Response(202))->pushReport(['coreVersion' => '5.12.4']);
 
         $request = $this->sent[0]['request'];
-        self::assertSame('https://observer.test/api/v1/sites/report', (string) $request->getUri());
+        self::assertSame('https://observer.test/api/v1/sites/report', (string)$request->getUri());
         self::assertSame('Bearer secret', $request->getHeaderLine('Authorization'));
         self::assertSame('application/json', $request->getHeaderLine('Accept'));
-        self::assertSame('{"coreVersion":"5.12.4"}', (string) $request->getBody());
+        self::assertSame('{"coreVersion":"5.12.4"}', (string)$request->getBody());
         self::assertFalse($this->sent[0]['options']['allow_redirects']);
         self::assertGreaterThan(0, $this->sent[0]['options']['timeout']);
     }
@@ -82,6 +82,6 @@ final class ObserverApiClientTest extends TestCase
         $stack = HandlerStack::create(new MockHandler([$response]));
         $stack->push(Middleware::history($this->sent));
 
-        return new ObserverApiClient(new Client(['handler' => $stack]), static fn (string $name): ?string => $env[$name] ?? null);
+        return new ObserverApiClient(new Client(['handler' => $stack]), static fn(string $name): ?string => $env[$name] ?? null);
     }
 }

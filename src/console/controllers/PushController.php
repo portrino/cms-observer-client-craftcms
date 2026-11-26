@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Portrino\CmsObserverClient\console\controllers;
 
-use Craft;
 use craft\console\Controller;
 use Portrino\CmsObserverClient\services\CraftEnvironment;
 use Portrino\CmsObserverClient\services\ObserverApiClient;
@@ -38,7 +37,7 @@ class PushController extends Controller
         }
 
         try {
-            (new ObserverApiClient(Craft::createGuzzleClient()))->pushReport($report);
+            (new ObserverApiClient(\Craft::createGuzzleClient()))->pushReport($report);
         } catch (\RuntimeException $e) {
             $this->stderr($e->getMessage() . PHP_EOL);
 

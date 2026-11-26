@@ -13,7 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 /**
  * Sends the report to the CMS Observer configured by CMS_OBSERVER_API_URL and CMS_OBSERVER_TOKEN.
  */
-final class ObserverApiClient
+final readonly class ObserverApiClient
 {
     // long enough for a report with many plugins, short enough not to hang a cron job
     private const TIMEOUT_SECONDS = 10;
@@ -22,10 +22,9 @@ final class ObserverApiClient
      * @param \Closure(string): (string|null) $env reads an environment variable, App::env() by default
      */
     public function __construct(
-        private readonly ClientInterface $httpClient,
-        private readonly ?\Closure $env = null,
-    ) {
-    }
+        private ClientInterface $httpClient,
+        private ?\Closure $env = null,
+    ) {}
 
     /**
      * @param array<string, mixed> $report
@@ -40,7 +39,7 @@ final class ObserverApiClient
             throw new \RuntimeException('CMS Observer client is not configured: set the environment variables CMS_OBSERVER_API_URL and CMS_OBSERVER_TOKEN.', 1764115200);
         }
         // the token and the version inventory must never travel in cleartext
-        if (strtolower((string) parse_url($apiUrl, PHP_URL_SCHEME)) !== 'https') {
+        if (strtolower((string)parse_url($apiUrl, PHP_URL_SCHEME)) !== 'https') {
             throw new \RuntimeException(sprintf('CMS Observer API URL must use https, got "%s".', $apiUrl), 1764115201);
         }
 
@@ -73,7 +72,7 @@ final class ObserverApiClient
      */
     private function reason(ResponseInterface $response, string $token): string
     {
-        $body = (array) json_decode((string) $response->getBody(), true);
+        $body = (array)json_decode((string)$response->getBody(), true);
         $reason = $body['message'] ?? $body['detail'] ?? null;
 
         // never show the token, even if the response echoes it

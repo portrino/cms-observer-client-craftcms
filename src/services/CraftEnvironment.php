@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Portrino\CmsObserverClient\services;
 
-use Craft;
 use craft\helpers\App;
 use craft\models\Site;
 use Portrino\CmsObserverClient\Plugin;
@@ -19,13 +18,14 @@ final class CraftEnvironment
      */
     public function versions(): array
     {
-        $db = Craft::$app->getDb();
+        $db = \Craft::$app->getDb();
+        $dbVersion = $db->getSchema()->getServerVersion();
 
         return [
-            'coreVersion' => Craft::$app->getVersion(),
+            'coreVersion' => \Craft::$app->getVersion(),
             'phpVersion' => App::phpVersion(),
             // keeps the "-MariaDB" marker, which the Observer reads when dbPlatform is missing
-            'dbVersion' => $db->getSchema()->getServerVersion() ?: 'unknown',
+            'dbVersion' => $dbVersion !== '' ? $dbVersion : 'unknown',
             // endoflife.date product slugs
             'dbPlatform' => match (true) {
                 $db->getIsMaria() => 'mariadb',
@@ -34,7 +34,7 @@ final class CraftEnvironment
                 default => null,
             },
             'clientVersion' => Plugin::getInstance()->getVersion(),
-            'applicationContext' => Craft::$app->env,
+            'applicationContext' => \Craft::$app->env,
         ];
     }
 
@@ -43,7 +43,7 @@ final class CraftEnvironment
      */
     public function pluginInfo(): array
     {
-        return Craft::$app->getPlugins()->getAllPluginInfo();
+        return \Craft::$app->getPlugins()->getAllPluginInfo();
     }
 
     /**
@@ -51,6 +51,6 @@ final class CraftEnvironment
      */
     public function siteUrls(): array
     {
-        return array_map(static fn (Site $site): ?string => $site->getBaseUrl(), Craft::$app->getSites()->getAllSites(true));
+        return array_values(array_map(static fn(Site $site): ?string => $site->getBaseUrl(), \Craft::$app->getSites()->getAllSites(true)));
     }
 }

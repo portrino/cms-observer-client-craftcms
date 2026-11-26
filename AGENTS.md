@@ -69,13 +69,17 @@ mounts this repository as `plugins/cms-observer-client` (a Composer `path`
 repository) and lets the container reach `https://cms-observer.ddev.site`.
 
 - `ddev craft cms-observer-client/push --dry-run` (in `~/craftcms-demo`).
-- Tests: `ddev exec -d /var/www/html/plugins/cms-observer-client composer test`.
+- Tests and checks: `ddev exec -d /var/www/html/plugins/cms-observer-client composer test` (or `composer ci`).
 - Run curl and other HTTP probes (the Observer, external APIs) inside the
   container (`ddev exec curl ...`), not on the host.
 
 ## Testing
 
-Unit tests in `tests/Unit` (PHPUnit 11). Keep Craft out of the tested classes
+Unit tests in `tests/Unit` (PHPUnit 11). `composer ci` runs the static checks
+(composer-normalize, audit, dependency analyser, PHP-CS-Fixer with the TYPO3
+coding standard, Rector, PHPStan level 8 with `craftcms/phpstan`), `composer fix`
+the fixers; tools and configs live in `.Build/` and `Build/`. Fix PHPStan
+findings at their cause, no baseline, no ignores. Keep Craft out of the tested classes
 (`ReportBuilder` takes plain arrays, `ObserverApiClient` takes a Guzzle client
 and an env reader). Every change needs a test that calls the code the way a
 caller would.

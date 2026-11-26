@@ -1,3 +1,5 @@
+.idea/
+.Build/
 /vendor/
 /composer.lock
-/.phpunit.cache/
+.claude/settings.local.json

@@ -77,8 +77,11 @@ would override them).
 - `ddev craft cms-observer-client/push --dry-run`
 - `ddev composer ci`, `ddev composer test`
 - The container reaches the local Observer at `https://cms-observer.ddev.site`
-  (`.ddev/docker-compose.cms-observer.yaml`); a real push needs the token of a
-  `craft` site there as `CMS_OBSERVER_TOKEN` in `.Build/craft/.env`.
+  and its E2E site `https://e2e.cms-observer.ddev.site`
+  (`.ddev/docker-compose.cms-observer.yaml`). `ddev install` points
+  `.Build/craft/.env` to the E2E site with the fixed token `e2e-craft` of the
+  project the Observer's `ddev e2e-reset` creates, so a real push works once
+  the Observer runs.
 - Run curl and other HTTP probes (the Observer, external APIs) inside the
   container (`ddev exec curl ...`), not on the host.
 - CI (`.github/workflows/ci.yml`) mirrors `ddev install` for Craft 5.0

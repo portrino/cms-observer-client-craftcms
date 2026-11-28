@@ -31,10 +31,11 @@ php craft install --interactive=0 --username=admin --password='Password1!' --ema
 php craft install/check
 php craft plugin/install cms-observer-client
 
-# The local CMS Observer, CMS_OBSERVER_TOKEN comes from its site of the type craft
+# The local CMS Observer's E2E site and the fixed token of its project for this instance,
+# which `ddev e2e-reset` in the cms-observer repository creates (its CONTRIBUTING.md lists it)
 cat >> .env <<'ENV'
-CMS_OBSERVER_API_URL=https://cms-observer.ddev.site
-CMS_OBSERVER_TOKEN=
+CMS_OBSERVER_API_URL=https://e2e.cms-observer.ddev.site
+CMS_OBSERVER_TOKEN=e2e-craft
 ENV
 
 echo "Craft CMS is installed at $DDEV_PRIMARY_URL/admin (admin / Password1!)."

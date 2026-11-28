@@ -1,5 +1,6 @@
-# Lets `ddev craft cms-observer-client/push` reach a local CMS Observer project
+# Lets `ddev craft cms-observer-client/push` reach a local CMS Observer project and its E2E site
 services:
   web:
     external_links:
       - ddev-router:cms-observer.ddev.site
+      - ddev-router:e2e.cms-observer.ddev.site

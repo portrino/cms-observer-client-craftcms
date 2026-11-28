@@ -67,8 +67,22 @@ ddev craft plugin/list
 
 The instance is reachable at `https://cms-observer-client-craftcms.ddev.site/admin` (`admin` / `Password1!`).
 
-To send a real report to a local CMS Observer at `https://cms-observer.ddev.site`, register a site of the type `craft`
-there and set its token as `CMS_OBSERVER_TOKEN` in `.Build/craft/.env`.
+## Push to a local CMS Observer
+
+The instance pushes real reports to the E2E site of a local
+[CMS Observer](https://github.com/portrino/cms-observer) without any token to copy: `ddev install` sets the API URL
+`https://e2e.cms-observer.ddev.site` and the fixed token of the project the Observer creates for this instance
+([list of tokens](https://github.com/portrino/cms-observer/blob/main/CONTRIBUTING.md#run-tests)).
+
+```bash
+# Once, in the cms-observer repository (DDEV running): its E2E database with the test projects
+ddev e2e-reset
+
+# Here
+ddev craft cms-observer-client/push
+```
+
+The report shows at `https://e2e.cms-observer.ddev.site` (`e2e@example.test` / `e2e-password`). An instance installed before this setup needs a new `ddev install`; the Observer's `ddev e2e-reset` deletes everything that was reported there.
 
 ## Submit a pull request
 
